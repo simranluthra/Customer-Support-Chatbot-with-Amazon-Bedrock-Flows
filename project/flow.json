@@ -1,0 +1,443 @@
+{
+    "name": "customer-support-flow",
+    "executionRoleArn": "arn:aws:iam::621135694585:role/service-role/AmazonBedrockExecutionRoleForFlows_VKDRLQ7XIX",
+    "id": "LXBWUD3MAM",
+    "arn": "arn:aws:bedrock:us-east-1:621135694585:flow/LXBWUD3MAM",
+    "status": "Prepared",
+    "createdAt": "2026-04-16T03:42:42.984453+00:00",
+    "updatedAt": "2026-05-06T04:10:22.055398+00:00",
+    "version": "DRAFT",
+    "definition": {
+        "nodes": [
+            {
+                "name": "FlowInputNode",
+                "type": "Input",
+                "configuration": {
+                    "input": {}
+                },
+                "outputs": [
+                    {
+                        "name": "document",
+                        "type": "String"
+                    }
+                ]
+            },
+            {
+                "name": "Prompt_1",
+                "type": "Prompt",
+                "configuration": {
+                    "prompt": {
+                        "sourceConfiguration": {
+                            "inline": {
+                                "templateType": "TEXT",
+                                "templateConfiguration": {
+                                    "text": {
+                                        "text": "Return ONLY one of these EXACT values (no punctuation, no extra text):\n\nBUG_REPORT\nPLATFORM_QUESTION\nOTHER\n\nIf the question is about orders, shipping, delivery, returns, refunds, payments, or account → PLATFORM_QUESTION\n\nIf user reports a problem → BUG_REPORT\n\nOtherwise → OTHER\n\nUser input:\n{{input}}",
+                                        "inputVariables": [
+                                            {
+                                                "name": "input"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "modelId": "amazon.nova-pro-v1:0",
+                                "inferenceConfiguration": {
+                                    "text": {
+                                        "temperature": 0.699999988079071,
+                                        "topP": 1.0,
+                                        "maxTokens": 512,
+                                        "stopSequences": []
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "inputs": [
+                    {
+                        "name": "input",
+                        "type": "String",
+                        "expression": "$.data"
+                    }
+                ],
+                "outputs": [
+                    {
+                        "name": "modelCompletion",
+                        "type": "String"
+                    }
+                ]
+            },
+            {
+                "name": "PLATFORM_QUESTION",
+                "type": "Prompt",
+                "configuration": {
+                    "prompt": {
+                        "sourceConfiguration": {
+                            "inline": {
+                                "templateType": "TEXT",
+                                "templateConfiguration": {
+                                    "text": {
+                                        "text": "You are a customer support assistant.\n\nSTRICT RULES:\n- Use ONLY the FAQ below\n- Find the most relevant question\n- Copy the answer EXACTLY\n- Do NOT rephrase\n- Do NOT add anything\n- Do NOT explain\n\nIf no match is found, reply exactly:\nPlease contact support\n\nFAQ:\n--------------------\nQ: How do I place an order?\nA: Add items to your cart, proceed to checkout, enter shipping details, choose a payment method, and confirm your order. You’ll receive an email confirmation once it’s placed.\n\nQ: How long does delivery take?\nA: Estimated delivery times are shown at checkout and in your shipping confirmation email. Processing typically takes 1–2 business days before dispatch.\n--------------------\n\nUser question:\n{{input}}\n\nAnswer:",
+                                        "inputVariables": [
+                                            {
+                                                "name": "input"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "modelId": "amazon.nova-pro-v1:0",
+                                "inferenceConfiguration": {
+                                    "text": {
+                                        "temperature": 0.699999988079071,
+                                        "topP": 1.0,
+                                        "maxTokens": 512,
+                                        "stopSequences": []
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "inputs": [
+                    {
+                        "name": "input",
+                        "type": "String",
+                        "expression": "$.data"
+                    }
+                ],
+                "outputs": [
+                    {
+                        "name": "modelCompletion",
+                        "type": "String"
+                    }
+                ]
+            },
+            {
+                "name": "ConditionNode_1",
+                "type": "Condition",
+                "configuration": {
+                    "condition": {
+                        "conditions": [
+                            {
+                                "name": "Condition",
+                                "expression": "conditionInput == \"BUG_REPORT\""
+                            },
+                            {
+                                "name": "Condition1",
+                                "expression": "conditionInput == \"PLATFORM_QUESTION\""
+                            },
+                            {
+                                "name": "default"
+                            }
+                        ]
+                    }
+                },
+                "inputs": [
+                    {
+                        "name": "conditionInput",
+                        "type": "String",
+                        "expression": "$.data"
+                    }
+                ]
+            },
+            {
+                "name": "Other",
+                "type": "Prompt",
+                "configuration": {
+                    "prompt": {
+                        "sourceConfiguration": {
+                            "inline": {
+                                "templateType": "TEXT",
+                                "templateConfiguration": {
+                                    "text": {
+                                        "text": "I'm sorry, I can't help with that request.\ninput = {{input}}",
+                                        "inputVariables": [
+                                            {
+                                                "name": "input"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "modelId": "amazon.nova-pro-v1:0",
+                                "inferenceConfiguration": {
+                                    "text": {
+                                        "temperature": 0.699999988079071,
+                                        "topP": 1.0,
+                                        "maxTokens": 512,
+                                        "stopSequences": []
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "inputs": [
+                    {
+                        "name": "input",
+                        "type": "String",
+                        "expression": "$.data"
+                    }
+                ],
+                "outputs": [
+                    {
+                        "name": "modelCompletion",
+                        "type": "String"
+                    }
+                ]
+            },
+            {
+                "name": "Output_Bug",
+                "type": "Output",
+                "configuration": {
+                    "output": {}
+                },
+                "inputs": [
+                    {
+                        "name": "document",
+                        "type": "String",
+                        "expression": "$.data"
+                    }
+                ]
+            },
+            {
+                "name": "Output_Platform",
+                "type": "Output",
+                "configuration": {
+                    "output": {}
+                },
+                "inputs": [
+                    {
+                        "name": "document",
+                        "type": "String",
+                        "expression": "$.data"
+                    }
+                ]
+            },
+            {
+                "name": "Output_Other",
+                "type": "Output",
+                "configuration": {
+                    "output": {}
+                },
+                "inputs": [
+                    {
+                        "name": "document",
+                        "type": "String",
+                        "expression": "$.data"
+                    }
+                ]
+            },
+            {
+                "name": "Keep_Input",
+                "type": "Prompt",
+                "configuration": {
+                    "prompt": {
+                        "sourceConfiguration": {
+                            "inline": {
+                                "templateType": "TEXT",
+                                "templateConfiguration": {
+                                    "text": {
+                                        "text": "{{input}}",
+                                        "inputVariables": [
+                                            {
+                                                "name": "input"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "modelId": "amazon.nova-pro-v1:0",
+                                "inferenceConfiguration": {
+                                    "text": {
+                                        "temperature": 0.699999988079071,
+                                        "topP": 1.0,
+                                        "maxTokens": 512,
+                                        "stopSequences": []
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "inputs": [
+                    {
+                        "name": "input",
+                        "type": "String",
+                        "expression": "$.data"
+                    }
+                ],
+                "outputs": [
+                    {
+                        "name": "modelCompletion",
+                        "type": "String"
+                    }
+                ]
+            },
+            {
+                "name": "AgentsNode_Main",
+                "type": "Agent",
+                "configuration": {
+                    "agent": {
+                        "agentAliasArn": "arn:aws:bedrock:us-east-1:621135694585:agent-alias/EYNBCVRIJI/HVAKO1ZIHQ"
+                    }
+                },
+                "inputs": [
+                    {
+                        "name": "agentInputText",
+                        "type": "String",
+                        "expression": "$.data"
+                    }
+                ],
+                "outputs": [
+                    {
+                        "name": "agentResponse",
+                        "type": "String"
+                    }
+                ]
+            }
+        ],
+        "connections": [
+            {
+                "type": "Data",
+                "name": "Prompt_1PromptsNode0ToConditionNode_1ConditionNode0",
+                "source": "Prompt_1",
+                "target": "ConditionNode_1",
+                "configuration": {
+                    "data": {
+                        "sourceOutput": "modelCompletion",
+                        "targetInput": "conditionInput"
+                    }
+                }
+            },
+            {
+                "type": "Conditional",
+                "name": "ConditionNode_1ConditionNode1ToPLATFORM_QUESTIONPromptsNode0",
+                "source": "ConditionNode_1",
+                "target": "PLATFORM_QUESTION",
+                "configuration": {
+                    "conditional": {
+                        "condition": "Condition1"
+                    }
+                }
+            },
+            {
+                "type": "Conditional",
+                "name": "ConditionNode_1ConditionNode1ToOtherPromptsNode0",
+                "source": "ConditionNode_1",
+                "target": "Other",
+                "configuration": {
+                    "conditional": {
+                        "condition": "default"
+                    }
+                }
+            },
+            {
+                "type": "Data",
+                "name": "PLATFORM_QUESTIONPromptsNode0ToOutput_PlatformFlowOutputNode0",
+                "source": "PLATFORM_QUESTION",
+                "target": "Output_Platform",
+                "configuration": {
+                    "data": {
+                        "sourceOutput": "modelCompletion",
+                        "targetInput": "document"
+                    }
+                }
+            },
+            {
+                "type": "Data",
+                "name": "OtherPromptsNode0ToOutput_OtherFlowOutputNode0",
+                "source": "Other",
+                "target": "Output_Other",
+                "configuration": {
+                    "data": {
+                        "sourceOutput": "modelCompletion",
+                        "targetInput": "document"
+                    }
+                }
+            },
+            {
+                "type": "Data",
+                "name": "Prompt_1PromptsNode0ToOtherPromptsNode0",
+                "source": "Prompt_1",
+                "target": "Other",
+                "configuration": {
+                    "data": {
+                        "sourceOutput": "modelCompletion",
+                        "targetInput": "input"
+                    }
+                }
+            },
+            {
+                "type": "Data",
+                "name": "FlowInputNodeFlowInputNode0ToKeep_InputPromptsNode0",
+                "source": "FlowInputNode",
+                "target": "Keep_Input",
+                "configuration": {
+                    "data": {
+                        "sourceOutput": "document",
+                        "targetInput": "input"
+                    }
+                }
+            },
+            {
+                "type": "Data",
+                "name": "Keep_InputPromptsNode0ToPrompt_1PromptsNode0",
+                "source": "Keep_Input",
+                "target": "Prompt_1",
+                "configuration": {
+                    "data": {
+                        "sourceOutput": "modelCompletion",
+                        "targetInput": "input"
+                    }
+                }
+            },
+            {
+                "type": "Data",
+                "name": "Keep_InputPromptsNode0ToPLATFORM_QUESTIONPromptsNode0",
+                "source": "Keep_Input",
+                "target": "PLATFORM_QUESTION",
+                "configuration": {
+                    "data": {
+                        "sourceOutput": "modelCompletion",
+                        "targetInput": "input"
+                    }
+                }
+            },
+            {
+                "type": "Conditional",
+                "name": "ConditionNode_1ConditionNode0ToAgentsNode_MainAgentsNode0",
+                "source": "ConditionNode_1",
+                "target": "AgentsNode_Main",
+                "configuration": {
+                    "conditional": {
+                        "condition": "Condition"
+                    }
+                }
+            },
+            {
+                "type": "Data",
+                "name": "Prompt_1PromptsNode0ToAgentsNode_MainAgentsNode0",
+                "source": "Prompt_1",
+                "target": "AgentsNode_Main",
+                "configuration": {
+                    "data": {
+                        "sourceOutput": "modelCompletion",
+                        "targetInput": "agentInputText"
+                    }
+                }
+            },
+            {
+                "type": "Data",
+                "name": "AgentsNode_MainAgentsNode0ToOutput_BugFlowOutputNode0",
+                "source": "AgentsNode_Main",
+                "target": "Output_Bug",
+                "configuration": {
+                    "data": {
+                        "sourceOutput": "agentResponse",
+                        "targetInput": "document"
+                    }
+                }
+            }
+        ]
+    },
+    "validations": []
+}

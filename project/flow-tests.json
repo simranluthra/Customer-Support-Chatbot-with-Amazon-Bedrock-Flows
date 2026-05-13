@@ -1,0 +1,27 @@
+{
+  "flowInputNode": {
+    "nodeName": "FlowInputNode"
+  },
+  "tests": [
+    {
+      "id": "t1_platform_order",
+      "prompt": "How do I place an order?",
+      "expected": "Add items to your cart, proceed to checkout, enter shipping details, choose a payment method, and confirm your order. You will receive an email confirmation once it is placed."
+    },
+    {
+      "id": "t2_platform_delivery",
+      "prompt": "How long does delivery take?",
+      "expected": "User should get delivery time from FAQ"
+    },
+    {
+      "id": "t3_bug_report",
+      "prompt": "App crashes when I checkout",
+      "expected": "Should ask for details or create bug report"
+    },
+    {
+      "id": "t4_other",
+      "prompt": "Tell me a joke",
+      "expected": "Should say Please contact support"
+    }
+  ]
+}
